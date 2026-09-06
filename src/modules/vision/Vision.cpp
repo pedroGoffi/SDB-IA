@@ -52,6 +52,22 @@ cv::Mat Vision::preprocess(
     return processed;
 }
 
+std::vector<cv::Rect> Vision::detectFaces(const cv::Mat& frame)
+{
+    if (frame.empty()) {
+        return {};
+    }
+    cv::Mat gray;
+    if (frame.channels() == 1) {
+        gray = frame;
+    } else {
+        cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
+    }
+    cv::equalizeHist(gray, gray);
+    return this->detectFacesGray(gray);
+}
+
+
 std::vector<float> Vision::extractFeatures(
     cv::Mat& frame
 ) 
@@ -149,40 +165,6 @@ std::vector<cv::Rect> Vision::detectFacesGray(
     );
 
     return faces;
-}
-
-
-std::vector<cv::Rect> Vision::detectFaces(
-    const cv::Mat& frame
-)
-{
-    if (frame.empty()) {
-        return {};
-    }
-
-    cv::Mat gray;
-
-    if (frame.channels() == 1) {
-
-        gray = frame;
-    }
-    else {
-
-        cv::cvtColor(
-            frame,
-            gray,
-            cv::COLOR_BGR2GRAY
-        );
-    }
-
-    cv::equalizeHist(
-        gray,
-        gray
-    );
-
-    return this->detectFacesGray(
-        gray
-    );
 }
 
 

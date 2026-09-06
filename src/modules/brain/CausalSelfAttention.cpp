@@ -1,5 +1,6 @@
 #include "modules/brain/CausalSelfAttention.hpp"
 #include "backend/Backend.hpp"
+#include "utils/RandomSeed.hpp"
 
 #include <CL/cl.h>
 #include <cmath>
@@ -22,7 +23,7 @@ CausalSelfAttention::CausalSelfAttention(
     , outputGradients_({dimension, dimension})
 {
     const float scale = std::sqrt(2.0f / static_cast<float>(dimension));
-    std::mt19937 gen(42);
+    std::mt19937 gen = makeGenerator();
     std::normal_distribution<float> dist(0.0f, scale);
 
     for (std::size_t i = 0; i < queryWeights_.size(); ++i) queryWeights_[i] = dist(gen);

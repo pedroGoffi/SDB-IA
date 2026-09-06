@@ -18,38 +18,76 @@ AdamW::AdamW(
     , stepCount_(0)
 {}
 
-void AdamW::step(Tensor& parameters, const Tensor& gradients)
+void AdamW::step(
+    const std::vector<Tensor*>& parameters,
+    const std::vector<Tensor*>& gradients
+)
 {
-    const std::size_t count = parameters.size();
-
-    // Inicializa momentos na primeira chamada
-    if (firstMoments_.empty()) {
-        firstMoments_.emplace_back(parameters.shape());
-        firstMoments_.back().fill(0.0f);
-
-        secondMoments_.emplace_back(parameters.shape());
-        secondMoments_.back().fill(0.0f);
+    if (parameters.size() != gradients.size()) {
+        throw std::invalid_argument(
+            "AdamW parameter/gradient count mismatch"
+        );
     }
 
-    Tensor& m = firstMoments_.back();
-    Tensor& v = secondMoments_.back();
+    if (firstMoments_.size() != parameters.size()) {
+        firstMoments_.clear();
+        secondMoments_.clear();
+
+        firstMoments_.reserve(parameters.size());
+        secondMoments_.reserve(parameters.size());
+
+        for (const auto* parameter : parameters) {
+            if (parameter == nullptr) {
+                throw std::invalid_argument(
+                    "AdamW received null parameter"
+                );
+            }
+
+            firstMoments_.emplace_back(parameter->shape());
+            firstMoments_.back().fill(0.0f);
+
+            secondMoments_.emplace_back(parameter->shape());
+            secondMoments_.back().fill(0.0f);
+        }
+    }
 
     ++stepCount_;
 
-    // Delega TUDO para a GPU via Backend
-    Backend::instance().adamwStep(
-        parameters.data(),
-        gradients.data(),
-        m.data(),
-        v.data(),
-        count,
-        learningRate_,
-        beta1_,
-        beta2_,
-        epsilon_,
-        weightDecay_,
-        stepCount_
-    );
+    for (std::size_t i = 0; i < parameters.size(); ++i) {
+        if (parameters[i] == nullptr ||
+            gradients[i] == nullptr) {
+
+            throw std::invalid_argument(
+                "AdamW received null parameter or gradient"
+            );
+        }
+
+        if (parameters[i]->size() != gradients[i]->size()) {
+            throw std::invalid_argument(
+                "AdamW parameter/gradient size mismatch"
+            );
+        }
+
+        if (parameters[i]->size() != firstMoments_[i].size()) {
+            throw std::invalid_argument(
+                "AdamW parameter/moment size mismatch"
+            );
+        }
+
+        Backend::instance().adamwStep(
+            parameters[i]->data(),
+            gradients[i]->data(),
+            firstMoments_[i].data(),
+            secondMoments_[i].data(),
+            parameters[i]->size(),
+            learningRate_,
+            beta1_,
+            beta2_,
+            epsilon_,
+            weightDecay_,
+            stepCount_
+        );
+    }
 }
 
 void AdamW::reset()

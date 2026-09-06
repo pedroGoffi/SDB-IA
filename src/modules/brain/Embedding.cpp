@@ -1,5 +1,6 @@
 #include "modules/brain/Embedding.hpp"
 #include "backend/Backend.hpp"
+#include "utils/RandomSeed.hpp"
 
 #include <random>
 
@@ -14,7 +15,7 @@ Embedding::Embedding(
 {
     // Xavier/Glorot initialization (na CPU, uma vez só)
     const float scale = std::sqrt(2.0f / static_cast<float>(vocabularySize + embeddingDimension));
-    std::mt19937 gen(42);
+    std::mt19937 gen = makeGenerator();
     std::normal_distribution<float> dist(0.0f, scale);
 
     for (std::size_t i = 0; i < weights_.size(); ++i) {

@@ -19,10 +19,7 @@ public:
     [[nodiscard]]
     auto vocabularySize() const noexcept
         -> std::size_t;
-
-    // NOVO: Compartilha pesos com o embedding (weight tying).
-    // Passa um ponteiro para os pesos do embedding. Se != nullptr,
-    // os pesos desta camada são ignorados e usados os do embedding.
+        
     void tieWeights(const Tensor* embeddingWeights) noexcept;
 
     [[nodiscard]]

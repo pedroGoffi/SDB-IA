@@ -20,6 +20,11 @@ public:
         cv::Mat& frame
     );
     
+   [[nodiscard]]
+    std::vector<cv::Rect> detectFaces(
+        const cv::Mat& frame
+    );
+    
     [[nodiscard]]
     std::vector<float> extractFeatures(
         cv::Mat& frame
@@ -42,10 +47,7 @@ private:
         const cv::Mat& gray
     );
 
-    [[nodiscard]]
-    std::vector<cv::Rect> detectFaces(
-        const cv::Mat& frame
-    );
+   
 };
 
 }

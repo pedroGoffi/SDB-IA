@@ -8,7 +8,52 @@
 
 #include <cstddef>
 #include <optional>
+#include <string>
 #include <vector>
+
+struct TrainingConfig {
+    // ============================
+    // MODEL
+    // ============================
+
+    static constexpr std::size_t vocabularySize     = 4'000;
+
+    static constexpr std::size_t embeddingDimension = 128;
+    static constexpr std::size_t hiddenDimension    = embeddingDimension * 4;
+
+    static constexpr std::size_t numberOfLayers     = 100;
+    static constexpr std::size_t numberOfHeads      = 8;
+
+    static constexpr std::size_t sequenceLength     = 32;
+
+
+    // ============================
+    // TRAINING
+    // ============================
+
+    static constexpr std::size_t epochs             = 3;
+    static constexpr std::size_t batchSize          = 32;
+    static constexpr std::size_t maxSamples         = 30'000;
+
+
+    // ============================
+    // GENERATION
+    // ============================
+    static constexpr std::size_t generationLength   = 50;
+    static constexpr std::size_t testInterval       = batchSize * 10;
+
+    static constexpr float temperature              = 0.8f;
+    static constexpr std::size_t topK               = 50;
+    static constexpr float topP                     = 0.92f;
+
+
+    // ============================
+    // OPTIMIZATION
+    // ============================
+
+    float learningRate             = 1.5e-4f;
+    float maxGradientNorm          = 1.0f;
+};
 
 class Brain {
 public:
@@ -29,14 +74,11 @@ public:
         const Tensor& gradient
     );
 
-    // NOVO: Conta o número total de parâmetros treináveis
     [[nodiscard]]
     std::size_t parameterCount() const noexcept;
 
-    // NOVO: Ativa/desativa dropout em todas as camadas (0.0 = desligado, 0.1 = 10%)
     void setDropout(float probability) noexcept;
 
-    // NOVO: Define modo treino (afeta dropout, layer norm stats, etc)
     void setTrainingMode(bool training) noexcept;
 
     [[nodiscard]]
@@ -63,7 +105,6 @@ public:
     [[nodiscard]]
     std::vector<Tensor*> gradients();
 
-    // NOVO: Geração com temperature e top-k/top-p sampling
     [[nodiscard]]
     Tensor generate(
         const Tensor& input,

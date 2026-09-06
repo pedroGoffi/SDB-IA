@@ -5,6 +5,7 @@
 #include <clblast.h>
 
 #include <cstddef>
+#include <mutex>
 #include <string>
 #include <vector>
 #include <memory>
@@ -187,6 +188,7 @@ public:
     // --- Info ---
     void printDeviceInfo();
 
+    std::mutex& lock() noexcept;
 private:
     Backend() = default;
     ~Backend();
@@ -206,6 +208,7 @@ private:
     std::unordered_map<std::string, cl_kernel> kernels_;
 
     std::vector<GpuBuffer> bufferPool_;
+    std::mutex gpuMutex_;
     GpuBuffer getTempBuffer(std::size_t numFloats);
     void returnTempBuffer(GpuBuffer& buf);    
     

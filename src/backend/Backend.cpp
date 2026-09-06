@@ -340,6 +340,7 @@ void Backend::download(Tensor& tensor){
         );
     }
 }
+std::mutex& Backend::lock() noexcept { return gpuMutex_; }
 
 void Backend::returnTempBuffer(GpuBuffer& buf)
 {

@@ -1,5 +1,6 @@
 #include "modules/brain/FeedForward.hpp"
 #include "backend/Backend.hpp"
+#include "utils/RandomSeed.hpp"
 
 #include <cmath>
 #include <print>
@@ -24,7 +25,7 @@ FeedForward::FeedForward(
     float inScale = std::sqrt(2.0f / static_cast<float>(dimension));
     float outScale = std::sqrt(2.0f / static_cast<float>(hiddenDimension));
 
-    std::mt19937 gen(42);
+    std::mt19937 gen = makeGenerator();
     std::normal_distribution<float> dist(0.0f, 1.0f);
 
     for (std::size_t i = 0; i < inputWeights_.size(); ++i) {

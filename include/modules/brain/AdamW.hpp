@@ -16,8 +16,8 @@ public:
     );
 
     void step(
-        Tensor& parameters,
-        const Tensor& gradients
+        const std::vector<Tensor*>& parameters,
+        const std::vector<Tensor*>& gradients
     );
 
     void reset();

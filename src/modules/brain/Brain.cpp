@@ -51,6 +51,26 @@ void Brain::backward(const Tensor& gradient)
     }
 
     embedding_.backward(grad);
+
+    if (lmHead_.hasTiedWeights()) {
+        // lmHead_.gradients() está em [dimension x vocabularySize]; o peso
+        // amarrado de verdade é o do embedding, [vocabularySize x dimension]
+        // — a transposta. Somar direto, elemento a elemento, embaralharia
+        // os valores, então a soma precisa transpor.
+        Tensor& lmHeadGrad = lmHead_.gradients();
+        Tensor* embeddingGrad = embedding_.gradients().front();
+
+        for (std::size_t v = 0; v < vocabularySize_; ++v) {
+            for (std::size_t d = 0; d < embeddingDimension_; ++d) {
+                (*embeddingGrad)[v * embeddingDimension_ + d] +=
+                    lmHeadGrad[d * vocabularySize_ + v];
+            }
+        }
+
+        // Zera para o próximo backward() (próxima amostra do batch) não
+        // somar de novo em cima do que acabamos de transferir.
+        lmHeadGrad.fill(0.0f);
+    }
 }
 
 std::size_t Brain::parameterCount() const noexcept
@@ -162,7 +182,6 @@ Tensor Brain::generate(
 {
     std::vector<std::size_t> tokens;
     tokens.reserve(input.size() + maxNewTokens);
-
     for (std::size_t i = 0; i < input.size(); ++i) {
         tokens.push_back(static_cast<std::size_t>(input[i]));
     }
@@ -171,7 +190,10 @@ Tensor Brain::generate(
     std::mt19937 gen(rd());
 
     for (std::size_t step = 0; step < maxNewTokens; ++step) {
-        const std::size_t contextSize = std::min(tokens.size(), static_cast<std::size_t>(128));
+        const std::size_t contextSize = std::min(
+            tokens.size(), 
+            static_cast<std::size_t>(1000)
+        );
         Tensor context({contextSize});
         std::size_t start = tokens.size() - contextSize;
 
